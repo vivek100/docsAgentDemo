@@ -20,3 +20,4 @@ Demo output repository for generated Fern documentation projects across agent ve
 - Brand capture is not yet reliably pulling the correct logo and visual cues from landing/docs pages.
 - API Reference generation is not fully automated from `generators.yml` in all scaffolds.
 - AI defaults are not consistently enabled in generated docs config (for example `ai-search`, `ai-examples`, and page AI actions).
+- Placeholder screenshot markdown links like `![...](#)` can break Fern preview publish (`EISDIR`) and must be sanitized during generation.
