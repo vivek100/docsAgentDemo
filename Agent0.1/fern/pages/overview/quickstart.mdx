@@ -1,0 +1,74 @@
+---
+title: Quickstart
+subtitle: Get from zero to a working Trunk integration quickly (GitHub app + first signals)
+slug: overview/quickstart
+---
+
+## Prerequisites
+
+To complete this quickstart, ensure you have the following prerequisites:
+
+- Admin access to a GitHub organization or repository.
+- Ability to install the Trunk GitHub App.
+- A CI system that produces check runs.
+
+For detailed permissions and organization setup, refer to the [Account Setup & Trunk GitHub App](overview/account-setup-and-github-app).
+
+## Quickstart: install Trunk and see your first signals
+
+Follow these steps to get a working integration with Trunk:
+
+1. **Create or choose a Trunk organization and connect GitHub**: 
+   - Sign up for a Trunk account and create an organization. Connect your GitHub account to allow Trunk to access your repositories.
+
+2. **Install the Trunk GitHub App on a repository and verify required permissions**: 
+   - Go to the GitHub App marketplace, find the Trunk app, and install it on your desired repository. Ensure that the app has the necessary permissions to read and write checks.
+
+3. **Enable one product area (recommend Merge Queue first)**: 
+   - Navigate to the Trunk dashboard and enable the Merge Queue feature. This will allow Trunk to read checks and pull requests. For more details, check the [Getting Started with Merge Queue](merge-queue/getting-started).
+
+4. **Trigger a PR and verify you see at least one Trunk signal**: 
+   - Create a pull request in your repository. You should see Trunk status updates or notifications in the PR comments, such as queue status or flaky test information.
+
+5. **Optional: enable CI Autopilot uploads for richer analysis**: 
+   - If you want to enhance your CI analysis, follow the setup instructions for CI Autopilot. This feature provides detailed root cause analysis for CI failures. For more information, visit the [CI Autopilot Setup](ci-autopilot/setup).
+
+## Minimal verification checklist (copy/paste)
+
+To ensure everything is set up correctly, check off the following items:
+
+- [ ] GitHub App installed.
+- [ ] Trunk organization sees the repository.
+- [ ] A PR shows Trunk status/notifications.
+- [ ] Merge Queue can enqueue (or is ready).
+- [ ] Flaky Tests has begun collecting failures.
+- [ ] CI Autopilot can fetch analyses.
+
+For troubleshooting, refer to the [Using the Queue](merge-queue/using-the-queue) and [Investigate and Fix CI Autopilot Issues](ci-autopilot/investigate-and-fix).
+
+## Complete example: fetch an analysis via API (optional)
+
+This section provides an optional example of how to fetch a CI Autopilot analysis using the API. You can run the following `curl` command to retrieve a root cause analysis:
+
+```bash
+curl -X GET "https://api.trunk.io/api/v1/root-cause-analysis" \
+-H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+Replace `YOUR_API_TOKEN` with your actual API token. For more details on authentication, check the [API Reference](api-reference/endpoints).
+
+### Example JSON Response
+
+Here’s an example of what the response might look like:
+
+```json
+{
+  "analysis": {
+    "status": "pending",
+    "summary": "Analysis is being processed.",
+    "details": []
+  }
+}
+```
+
+This example is optional; the core quickstart works without using the API.

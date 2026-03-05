@@ -1,0 +1,73 @@
+---
+title: Optimizations & administration
+subtitle: Help administrators scale Merge Queue for high-traffic repos while controlling CI cost and flake impact.
+slug: merge-queue/optimizations-and-administration
+---
+
+## Optimization goals
+This page provides best practices for administrators to effectively scale the Merge Queue throughput, control CI costs, and mitigate the impact of flaky tests. Key levers include managing parallel queues, identifying impacted targets, and establishing effective policies. For operational basics, refer to the [Using the Queue](/merge-queue/using-the-queue) documentation.
+
+## Best practices for scaling Merge Queue
+When scaling the Merge Queue, consider the following best practices:
+
+- **Do** choose appropriate concurrency and parallelism settings based on your repository's traffic patterns. This helps optimize resource usage and reduces queue times.
+- **Don't** overload your CI resources. Balance the number of concurrent jobs with the available CI capacity to avoid bottlenecks.
+- **Do** set Service Level Objectives (SLOs) for queue times to ensure timely processing of pull requests.
+- **Don't** ignore flaky checks. Implement strategies to manage flaky tests effectively, such as using the [Manage and Quarantine](/flaky-tests/manage-and-quarantine) guide to handle unreliable tests.
+
+## Impacted targets and parallel queues (API workflows)
+To enable parallelization in your CI workflows, you can compute impacted targets and report them to Trunk. Here’s a good example workflow:
+
+1. **Compute impacted targets**: Use your CI system to determine which targets are affected by the changes in a pull request.
+2. **Set impacted targets**: Send a request to the API to set the impacted targets.
+
+Here’s how to do it using the `POST /v1/setImpactedTargets` endpoint:
+
+```bash
+curl -X POST https://api.yourdomain.com/v1/setImpactedTargets \
+-H "Content-Type: application/json" \
+-d '{
+  "pullRequestId": "12345",
+  "impactedTargets": [
+    "target1",
+    "target2"
+  ]
+}'
+```
+
+3. **Submit to the merge queue**: After setting the impacted targets, submit them to the Merge Queue.
+
+```bash
+curl -X POST https://api.yourdomain.com/api/v1/merge-queue \
+-H "Content-Type: application/json" \
+-d '{
+  "pullRequestId": "12345",
+  "targets": [
+    "target1",
+    "target2"
+  ]
+}'
+```
+
+**Note**: The `POST /v1/setImpactedTargets` endpoint is idempotent, meaning you can safely call it multiple times with the same data without adverse effects. If impacted targets are missing, the system will not process the request, and you may need to handle this case in your CI logic.
+
+## Good vs bad: configuration anti-patterns
+| Anti-pattern                     | Symptom                                   | Recommended Change                                       |
+|----------------------------------|-------------------------------------------|---------------------------------------------------------|
+| Too many required checks         | Slow queue processing                     | Reduce required checks to only essential ones.         |
+| No flake management              | Frequent build failures                   | Implement flake management strategies.                  |
+| Overly strict concurrency        | CI resource exhaustion                    | Adjust concurrency settings based on CI capacity.       |
+| No batching                      | Inefficient resource usage                | Enable batching of similar jobs to optimize throughput.  |
+| No impacted targets              | Increased queue times                     | Always compute and set impacted targets for PRs.       |
+
+For more on managing flaky tests, see the [Manage and Quarantine](/flaky-tests/manage-and-quarantine) guide.
+
+## Critical warnings
+<Warning>
+Be cautious with the following risky changes:
+- Modifying branch protection rules without a rollback plan can lead to unintended access issues.
+- Enabling aggressive parallelism without ensuring sufficient CI capacity may overwhelm your infrastructure.
+- Treating flaky tests as permanent 'allow failures' can degrade code quality over time.
+
+**Rollout Plan**: Start by testing changes on a single repository, measure the impact, and then expand to other repositories based on the results.
+</Warning>

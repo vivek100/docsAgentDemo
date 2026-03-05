@@ -1,0 +1,70 @@
+---
+title: Using the queue (day-to-day ops)
+subtitle: A comprehensive operational guide for managing pull requests in the Trunk Merge Queue
+slug: merge-queue/using-the-queue
+---
+
+## Day-to-day workflow for developers
+
+In the fast-paced world of software development, maintaining an efficient workflow for managing pull requests (PRs) is crucial. The Trunk Merge Queue streamlines this process by ensuring that your PRs are always up to date, enqueued when ready, and automatically merged once all checks pass. 
+
+As a developer, your typical flow involves keeping your PR updated with the latest changes from the main branch, enqueuing it when you're ready for review, monitoring the CI status while it's in the queue, responding to any failures, and finally, merging it automatically when all checks are green. 
+
+It's important to note that while the queue guarantees validation against the latest main branch, it does not guarantee that your PR will merge without any issues. For initial setup steps, refer to our [Getting Started guide](/merge-queue/getting-started).
+
+## Operate the queue: submit, monitor, troubleshoot
+
+<Steps>
+  <Step title="Enqueue a PR">
+    To enqueue your PR, simply push your changes to the branch associated with the PR. The merge queue will automatically pick it up for processing.
+  </Step>
+  <Step title="Interpret queue position/status">
+    You can check the queue position and status through the GitHub interface or via the API. The queue will show your PR's position and whether it's waiting for CI checks.
+  </Step>
+  <Step title="Handle a CI failure in queue">
+    If your PR fails CI checks while in the queue, you can fix the issues, rebase your branch, and push the changes again. The queue will automatically retry the checks.
+  </Step>
+  <Step title="Remove/reorder if supported">
+    If necessary, you can remove your PR from the queue or reorder it based on priority. This can be done through the GitHub interface or via API commands.
+  </Step>
+  <Step title="Debug common stuck states">
+    If your PR seems stuck, check for flaky tests or other issues. For more information on managing flaky tests, refer to our [Flaky Tests Management guide](/flaky-tests/manage-and-quarantine).
+  </Step>
+</Steps>
+
+## Programmatic access (REST)
+
+You can programmatically access the merge queue using the REST API. For example, you can use the following command to get the current queue depth and the oldest entry:
+
+```bash
+curl -X GET https://api.yourdomain.com/api/v1/merge-queue
+```
+
+This will return a JSON response with the current state of the queue. Here’s a simple Node.js snippet that achieves the same:
+
+```javascript
+const fetch = require('node-fetch');
+
+async function getQueueStatus() {
+  const response = await fetch('https://api.yourdomain.com/api/v1/merge-queue');
+  const data = await response.json();
+  console.log(`Current queue depth: ${data.depth}`);
+  console.log(`Oldest entry: ${data.oldestEntry}`);
+}
+
+getQueueStatus();
+```
+
+This script can be useful for creating dashboards or alerts to monitor the status of your merge queue.
+
+## Tips for faster merges with fewer surprises
+
+<Info title="Actionable Tips">
+  To enhance your merging process and reduce surprises, consider the following suggestions:
+  - Keep CI checks fast to minimize waiting time.
+  - Minimize flaky tests that can cause unnecessary failures.
+  - Batch small PRs together to optimize the review process.
+  - Utilize impacted targets and parallelization where applicable to speed up testing.
+</Info>
+
+For deeper tuning strategies, check out our [Optimizations & Administration guide](/merge-queue/optimizations-and-administration).

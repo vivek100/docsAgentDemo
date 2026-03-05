@@ -1,0 +1,84 @@
+---
+title: Getting started
+subtitle: Get a repo live on Merge Queue with correct branch protection and a first successful merge.
+slug: merge-queue/getting-started
+---
+
+## Prerequisites
+
+To enable Merge Queue, ensure you have the following prerequisites in place:
+
+- A **Trunk organization** with the **GitHub App** installed. For detailed instructions, refer to the [Account Setup and GitHub App](overview/account-setup-and-github-app).
+- Admin access to the repository to update branch protection rules.
+- CI checks configured to ensure that merges are gated by the queue.
+
+If you're a first-time user, you can find a quickstart guide [here](/overview/quickstart).
+
+## Getting started: enable Merge Queue end-to-end
+
+Follow these steps to set up Merge Queue for your repository:
+
+<Steps>
+  <Step title="Enable Merge Queue for the repo in Trunk">
+    Navigate to your Trunk organization and select the repository. Enable the Merge Queue feature from the settings.
+  </Step>
+  <Step title="Configure required CI checks and branch protection">
+    Set up branch protection rules to require status checks before merging. Ensure that the Merge Queue is listed as a required status check.
+  </Step>
+  <Step title="Update PR workflow">
+    Modify your pull request workflow to include a label or button that enqueues PRs into the Merge Queue.
+  </Step>
+  <Step title="Enqueue a test PR">
+    Create a test pull request and use the new label/button to enqueue it. Observe the PR as it runs through the queue.
+  </Step>
+  <Step title="Confirm the PR merges and main is green">
+    Once the tests pass, confirm that the PR merges successfully and that the main branch is in a healthy state.
+  </Step>
+</Steps>
+
+### Success Criteria
+- The Merge Queue is enabled and configured correctly.
+- CI checks are enforced, and the PR is successfully enqueued.
+- The test PR merges without issues, and the main branch remains green.
+
+![Screenshot Placeholder](#)
+
+## Example configuration checklist
+
+<Info title="Configuration Checklist">
+- Ensure **required status checks** are set up.
+- Verify **concurrency limits** for the queue.
+- Decide on a strategy for **handling flaky tests**.
+- Specify **who can enqueue** pull requests.
+</Info>
+
+For more advanced tuning options, refer to the [Optimizations and Administration](merge-queue/optimizations-and-administration).
+
+## Complete example: query the queue to verify it’s live
+
+To confirm that your Merge Queue is operational, you can query the queue using the following cURL command:
+
+<CodeBlocks>
+```bash
+curl -X GET https://api.trunk.io/api/v1/merge-queue \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Accept: application/json"
+```
+</CodeBlocks>
+
+### Example Output
+```json
+{
+  "queue": [
+    {
+      "id": "12345",
+      "repo": "your-org/your-repo",
+      "status": "waiting",
+      "created_at": "2023-10-01T12:00:00Z"
+    }
+  ]
+}
+```
+
+### Explanation
+Look for at least one entry in the queue or repository list to confirm that the Merge Queue is functioning. For further details on managing the queue, check out the [Using the Queue](merge-queue/using-the-queue) documentation.

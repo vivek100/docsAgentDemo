@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://schema.buildwithfern.dev/docs-yml.json
+
+instances:
+  - url: trunk-documentation-fern-migration.docs.buildwithfern.com
+
+title: Trunk Documentation (Fern Migration)
+
+logo:
+  light: ./assets/logo.svg
+  dark: ./assets/logo.svg
+  height: 28
+  href: /
+
+colors:
+  accent-primary:
+    dark: '#6366f1'
+    light: '#6366f1'
+
+layout:
+  page-width: 1440px
+  content-width: 760px
+  sidebar-width: 300px
+  searchbar-placement: header
+  tabs-placement: header
+
+tabs:
+  overview:
+    display-name: Overview
+    icon: fa-solid fa-book
+  ci-autopilot:
+    display-name: CI Autopilot
+    icon: fa-solid fa-book
+  flaky-tests:
+    display-name: Flaky Tests
+    icon: fa-solid fa-book
+  merge-queue:
+    display-name: Merge Queue
+    icon: fa-solid fa-book
+
+navigation:
+  - tab: overview
+    layout:
+      - page: Introduction
+        path: ./pages/overview/introduction.mdx
+      - page: Quickstart
+        path: ./pages/overview/quickstart.mdx
+      - page: Account setup & Trunk GitHub App
+        path: ./pages/overview/account-setup-and-github-app.mdx
+  - tab: ci-autopilot
+    layout:
+      - page: CI Autopilot Overview
+        path: ./pages/ci-autopilot/overview.mdx
+      - page: Setup CI Autopilot
+        path: ./pages/ci-autopilot/setup.mdx
+      - page: Investigate failures & request fixes
+        path: ./pages/ci-autopilot/investigate-and-fix.mdx
+      - page: MCP Server (AI assistants)
+        path: ./pages/ci-autopilot/mcp-server.mdx
+  - tab: flaky-tests
+    layout:
+      - page: Flaky Tests Overview
+        path: ./pages/flaky-tests/overview.mdx
+      - page: Manage and quarantine flaky tests
+        path: ./pages/flaky-tests/manage-and-quarantine.mdx
+      - page: 'Integrations: webhooks & ticketing'
+        path: ./pages/flaky-tests/integrations-webhooks-and-ticketing.mdx
+  - tab: merge-queue
+    layout:
+      - page: Merge Queue Overview
+        path: ./pages/merge-queue/overview.mdx
+      - page: Getting started
+        path: ./pages/merge-queue/getting-started.mdx
+      - page: Using the queue (day-to-day ops)
+        path: ./pages/merge-queue/using-the-queue.mdx
+      - page: Optimizations & administration
+        path: ./pages/merge-queue/optimizations-and-administration.mdx

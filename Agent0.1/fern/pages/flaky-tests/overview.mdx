@@ -1,0 +1,63 @@
+---
+title: Flaky Tests Overview
+subtitle: Understand the end-to-end flaky test workflow and where to start.
+slug: flaky-tests/overview
+---
+
+## Flaky Tests
+Trunk Flaky Tests is a powerful system designed to detect, track, and reduce flaky test noise in your continuous integration (CI) processes. By effectively managing flaky tests, teams can achieve fewer red builds, faster triage, and improved signal quality in their development workflows.
+
+<CardGroup cols={3}>
+  <Card title="Manage & Quarantine" icon="fa-solid fa-code" href="/flaky-tests/manage-and-quarantine">
+    A guide for developers on how to manage and quarantine flaky tests to maintain CI efficiency.
+  </Card>
+  <Card title="Integrations" icon="fa-solid fa-book" href="/flaky-tests/integrations-webhooks-and-ticketing">
+    Learn how to integrate ticketing systems and webhooks to streamline flaky test management.
+  </Card>
+</CardGroup>
+
+## End-to-end workflow
+The lifecycle of managing flaky tests begins when tests fail. Trunk identifies recurring intermittent failures, allowing teams to triage and either quarantine or deflake these tests. Additionally, teams can optionally file tickets or trigger webhooks to ensure that issues are tracked and resolved efficiently. For a detailed playbook on managing and quarantining flaky tests, visit our [Managing & Quarantine guide](/flaky-tests/manage-and-quarantine). You can also learn how reducing flakiness improves queue throughput by checking out our [Optimizations and Administration guide](/merge-queue/optimizations-and-administration).
+
+## Docs in this section
+<CardGroup cols={2}>
+  <Card title="Manage & Quarantine" icon="fa-solid fa-bolt" href="/flaky-tests/manage-and-quarantine">
+    Targeted at developers, this guide helps you quarantine the top N flaky tests to maintain CI stability.
+  </Card>
+  <Card title="Integrations" icon="fa-solid fa-plug" href="/flaky-tests/integrations-webhooks-and-ticketing">
+    Designed for platform and ops teams, this documentation covers auto-creating tickets to streamline issue resolution.
+  </Card>
+</CardGroup>
+
+## Quick taste: list failing tests via API
+To get a quick overview of failing tests, you can use the following cURL command to call the `POST /flaky-tests/list-failing-tests` endpoint with a sample time range payload:
+
+```bash
+curl -X POST https://api.trunk.io/flaky-tests/list-failing-tests \
+-H "Content-Type: application/json" \
+-d '{
+  "startTime": "2023-01-01T00:00:00Z",
+  "endTime": "2023-01-31T23:59:59Z"
+}'
+```
+
+A sample response might look like this:
+
+```json
+{
+  "failingTests": [
+    {
+      "testName": "testLogin",
+      "failureCount": 5,
+      "lastFailed": "2023-01-30T12:00:00Z"
+    },
+    {
+      "testName": "testCheckout",
+      "failureCount": 3,
+      "lastFailed": "2023-01-28T09:30:00Z"
+    }
+  ]
+}
+```
+
+Teams can leverage this information to build custom dashboards that monitor test health and performance. For more details on available endpoints, visit our [API Reference](/api-reference/endpoints).

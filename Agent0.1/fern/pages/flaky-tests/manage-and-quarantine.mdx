@@ -1,0 +1,82 @@
+---
+title: Manage and quarantine flaky tests
+subtitle: A practical playbook for reducing CI disruption while improving test reliability.
+slug: flaky-tests/manage-and-quarantine
+---
+
+## Triage goals and terminology
+
+The primary goal of managing and quarantining flaky tests is to maintain a high signal in your Continuous Integration (CI) processes while addressing the underlying issues causing flakiness. By effectively managing flaky tests, teams can ensure that their CI pipelines remain reliable and productive.
+
+In this workflow, several key terms are defined:
+- **Flake**: A test that fails intermittently without any changes to the codebase.
+- **Quarantine**: The process of isolating flaky tests to prevent them from blocking CI jobs while still tracking their results.
+- **Suppression**: Temporarily ignoring a flaky test's failures without addressing the underlying issue.
+- **Ownership**: Assigning responsibility for fixing a flaky test to a specific team member.
+
+For a comprehensive overview of the workflow context, please refer to the [Flaky Tests Overview](/flaky-tests/overview).
+
+## Playbook: reduce CI noise quickly
+
+To effectively reduce CI noise caused by flaky tests, follow this pragmatic step-by-step playbook:
+
+1. **Identify top disruptive flaky tests**: Analyze your CI results to find the tests that fail most frequently and have the highest impact on your workflow.
+   
+2. **Confirm flakiness**: Review the test history and details to confirm that the failures are indeed due to flakiness and not legitimate issues.
+
+3. **Quarantine or reduce blast radius**: Decide whether to quarantine the test by marking it as flaky, allowing it to fail without blocking CI, or reducing its impact by skipping it in certain scenarios.
+
+4. **Assign an owner and create a fix plan**: Designate a team member to take ownership of the flaky test and develop a plan to address the underlying issues.
+
+5. **Validate the fix and unquarantine**: Once the issues are resolved, validate the fix through testing and then remove the quarantine status.
+
+When deciding between quarantine and an immediate fix, consider the severity of the flakiness and the potential impact on your CI processes.
+
+## Example: pull test details for a specific case
+
+To illustrate how to pull test details for a specific flaky test, consider the following API call to retrieve information about a test case:
+
+```http
+POST /flaky-tests/get-test-details
+```
+
+### Sample Request
+
+```json
+{
+  "testId": "12345"
+}
+```
+
+### Sample Response
+
+```json
+{
+  "testId": "12345",
+  "name": "User Login Test",
+  "history": [
+    {
+      "timestamp": "2023-10-01T12:00:00Z",
+      "result": "failed",
+      "reason": "timeout"
+    },
+    {
+      "timestamp": "2023-10-02T12:00:00Z",
+      "result": "passed"
+    }
+  ],
+  "metadata": {
+    "lastRun": "2023-10-02T12:00:00Z",
+    "owner": "dev-team@example.com"
+  }
+}
+```
+
+Using the details retrieved, you can decide whether to quarantine the test based on its failure history and include relevant information in a ticket for further investigation.
+
+## What to do after quarantine
+
+<Info title="Post-Quarantine Recommendations">
+After quarantining flaky tests, it's essential to track their status, ensure that quarantines have expiration dates, and avoid permanent suppression of tests. This helps maintain the integrity of your CI processes and encourages timely resolutions.
+For automating ticket creation and alerts related to quarantined tests, refer to our guide on [Integrations: webhooks & ticketing](/flaky-tests/integrations-webhooks-and-ticketing).
+</Info>

@@ -1,0 +1,62 @@
+---
+title: "Account setup & Trunk GitHub App"
+subtitle: "Centralize prerequisites used by all product areas: org setup and GitHub App permissions."
+slug: overview/account-setup-and-github-app
+---
+
+## What you’ll set up
+
+This guide centralizes the shared prerequisites for all Trunk products, including creating or choosing an organization, connecting GitHub, and installing and configuring the Trunk GitHub App with the correct permissions. For the fastest path to getting started, check out the [Quickstart](/overview/quickstart). If you're looking to dive into the most common first use case, visit the [Merge Queue Getting Started](/merge-queue/getting-started) page.
+
+## Create a Trunk organization and connect GitHub
+
+<Steps>
+  <Step title="Create a Trunk Organization">
+    To create a Trunk organization, visit the Trunk website and sign up for an account. Follow the prompts to create your organization.
+  </Step>
+  <Step title="Invite Teammates">
+    Once your organization is set up, invite your teammates by navigating to the organization settings and selecting "Invite Members." Enter their email addresses and assign appropriate roles.
+  </Step>
+  <Step title="Connect GitHub Organization">
+    In the organization settings, find the GitHub integration section. Click "Connect GitHub" and authorize Trunk to access your GitHub account.
+  </Step>
+  <Step title="Select Repositories">
+    After connecting GitHub, select the repositories you want Trunk to access. Ensure you follow the principle of least privilege by only granting access to necessary repositories.
+  </Step>
+</Steps>
+
+## Install the Trunk GitHub App (permissions checklist)
+
+| Permission          | Type      | Required | Description                                                                 | Note                                      |
+|---------------------|-----------|----------|-----------------------------------------------------------------------------|-------------------------------------------|
+| Pull Requests       | read/write| Yes      | Allows Trunk to read and write comments and statuses on pull requests.     | Used by Merge Queue, Flaky Tests         |
+| Checks              | read      | Yes      | Enables Trunk to read the status of checks on pull requests.               | Used by Merge Queue                       |
+| Contents            | read      | Yes      | Grants access to repository contents for integration purposes.              | Used by CI Autopilot                     |
+| Issues              | write     | No       | Allows Trunk to create and manage issues if integrations are used.         | Used by Flaky Tests                       |
+
+## Troubleshooting setup issues
+
+<Info title="Common Setup Blockers">
+If you encounter issues during setup, here are some common blockers and checks to perform:
+
+- **Repo not visible in Trunk**: Ensure the repository is selected in the GitHub App settings and that you have the correct permissions.
+- **Missing checks/status permissions**: Verify that the "Checks" permission is enabled in the GitHub App settings.
+- **PR comments not appearing**: Check if the "Pull Requests" permission is set to read/write.
+- **Org policy preventing app installation**: Consult your GitHub organization settings to ensure that third-party apps are allowed.
+</Info>
+
+For further assistance, refer to the following guides: [Merge Queue Getting Started](/merge-queue/getting-started), [Flaky Tests Overview](/flaky-tests/overview), and [CI Autopilot Setup](/ci-autopilot/setup).
+
+## Next steps by goal
+
+<CardGroup cols={3}>
+  <Card title="Merge safely" icon="fa-solid fa-code-branch" href="/merge-queue/getting-started">
+    Achieve your first queued merge with Trunk.
+  </Card>
+  <Card title="Reduce flake noise" icon="fa-solid fa-bug" href="/flaky-tests/manage-and-quarantine">
+    Quarantine your first flaky test to improve CI reliability.
+  </Card>
+  <Card title="Investigate CI failures faster" icon="fa-solid fa-clock" href="/ci-autopilot/setup">
+    Perform your first root-cause analysis on CI failures.
+  </Card>
+</CardGroup>

@@ -1,0 +1,80 @@
+---
+title: Merge Queue Overview
+subtitle: Introduce Merge Queue capabilities and guide users to setup and operation docs.
+slug: merge-queue/overview
+---
+
+## Trunk Merge Queue
+
+The Trunk Merge Queue is the safest way to merge to main at high throughput by batching and serializing pull requests (PRs) while validating them with continuous integration (CI). It seamlessly integrates with GitHub via the Trunk GitHub App, ensuring that your merges are both efficient and reliable.
+
+<Steps>
+  <Step title="Getting Started">
+    Start by setting up the Trunk Merge Queue in your repository.
+  </Step>
+  <Step title="Using the Queue">
+    Learn how to manage your pull requests effectively within the queue.
+  </Step>
+</Steps>
+
+<Info title="Get Started">
+  For a comprehensive guide, check out our <a href="/merge-queue/getting-started">Getting Started</a> documentation or learn how to <a href="/merge-queue/using-the-queue">use the queue</a> effectively.
+</Info>
+
+## What Merge Queue solves
+
+Merge conflicts, a red main branch, flaky CI tests, and long queues can significantly hinder development workflows. The Merge Queue addresses these common pain points by gating merges on up-to-date CI results and ensuring predictable ordering of PRs. This means that your team can merge with confidence, knowing that the main branch remains stable and reliable.
+
+For more on scaling and tuning your merge processes, visit our <a href="/merge-queue/optimizations-and-administration">Optimizations & Administration</a> guide. Additionally, to tackle flaky tests, check out our <a href="/flaky-tests/overview">Flaky Tests Overview</a>.
+
+## Docs in this section
+
+<CardGroup cols={3}>
+  <Card title="Getting Started" icon="fa-solid fa-book" href="/merge-queue/getting-started">
+    Aimed at new users, this guide walks you through setting up the Trunk Merge Queue in your repository.
+  </Card>
+  <Card title="Using the Queue" icon="fa-solid fa-code" href="/merge-queue/using-the-queue">
+    Designed for developers, this documentation helps you manage PRs within the queue effectively.
+  </Card>
+  <Card title="Optimizations & Administration" icon="fa-solid fa-cog" href="/merge-queue/optimizations-and-administration">
+    Targeted at administrators, this guide covers advanced strategies for optimizing merge queues in high-traffic repositories.
+  </Card>
+</CardGroup>
+
+## Quick taste: query queue state via API
+
+To get a quick overview of the current state of your merge queue, you can use the following cURL command to call the `GET /api/v1/merge-queue` endpoint:
+
+```bash
+curl -X GET https://api.yourdomain.com/api/v1/merge-queue \
+-H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+### Sample Response
+
+Here’s an example of what the response might look like:
+
+```json
+{
+  "queue": [
+    {
+      "id": "12345",
+      "status": "pending",
+      "pull_request": {
+        "title": "Fix issue with user login",
+        "url": "https://github.com/yourrepo/pull/123"
+      }
+    },
+    {
+      "id": "12346",
+      "status": "in_progress",
+      "pull_request": {
+        "title": "Add new feature for notifications",
+        "url": "https://github.com/yourrepo/pull/124"
+      }
+    }
+  ]
+}
+```
+
+For full details on the API, refer to the <a href="/api-reference/endpoints">API Reference</a>.

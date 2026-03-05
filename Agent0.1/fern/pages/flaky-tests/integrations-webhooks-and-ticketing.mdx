@@ -1,0 +1,113 @@
+---
+title: "Integrations: webhooks & ticketing"
+subtitle: "Help teams route flaky test signals into their existing tooling (Jira/Linear/custom)."
+slug: flaky-tests/integrations-webhooks-and-ticketing
+---
+
+## Integration patterns
+
+Routing flaky test signals into existing workflows is crucial for maintaining development productivity and ensuring software quality. This guide will help you integrate flaky test signals into your ticketing systems, chat applications, and internal dashboards while keeping a durable link between a test case and its corresponding tracking issue. We will cover supported approaches such as linking tickets to tests and creating issues in popular platforms like Jira, Linear, and GitHub. For operational details, refer to our [Managing and Quarantining Flaky Tests](flaky-tests/manage-and-quarantine) playbook, which this integration automates.
+
+## Link a ticket to a test case (Trunk API)
+
+To link an existing ticket to a test case, you can use the following API endpoint:
+
+### POST /api/v1/flaky-tests/link-ticket-to-test-case
+
+Here’s a concrete example using `curl` to link a ticket:
+
+```bash
+curl -X POST https://api.yourdomain.com/api/v1/flaky-tests/link-ticket-to-test-case \
+-H "Content-Type: application/json" \
+-d '{
+  "testCaseId": "12345",
+  "ticketUrl": "https://yourticketingsystem.com/tickets/67890"
+}'
+```
+
+### Sample Response
+
+```json
+{
+  "success": true,
+  "message": "Ticket linked successfully."
+}
+```
+
+Note that `/flaky-tests/link-ticket-to-test-case` is an alternate path for linking tickets. Use the `/api/v1` path for production environments to ensure compatibility with the latest API features.
+
+## Create tickets automatically (examples)
+
+<Tabs>
+  <Tab title="Linear">
+    To create a ticket automatically in Linear, you can use the following GraphQL mutation:
+
+    ```graphql
+    mutation {
+      issueCreate(input: {
+        title: "Flaky Test Detected",
+        description: "Test Name: ExampleTest\nSuite: ExampleSuite\nFailure Rate: 75%\nOwner: @dev\nLinks: [CI Link](https://ci.example.com)"
+      }) {
+        success
+        issue {
+          id
+          url
+        }
+      }
+    }
+    ```
+
+    This mutation creates an issue with relevant flaky test details.
+  </Tab>
+  <Tab title="GitHub Issues">
+    For GitHub Issues, you can create a ticket using the following payload:
+
+    ```bash
+    curl -X POST https://api.github.com/repos/{OWNER}/{REPO}/issues \
+    -H "Authorization: token YOUR_GITHUB_TOKEN" \
+    -d '{
+      "title": "Flaky Test Detected",
+      "body": "Test Name: ExampleTest\nSuite: ExampleSuite\nFailure Rate: 75%\nOwner: @dev\nLinks: [CI Link](https://ci.example.com)"
+    }'
+    ```
+
+    Replace `{OWNER}` and `{REPO}` with your repository details.
+  </Tab>
+  <Tab title="Jira">
+    To create a ticket in Jira, you can use the Jira REST API. After creating the ticket, you can link it back to Trunk using the `/api/v1/flaky-tests/link-ticket-to-test-case` endpoint. The request to create a Jira issue is generally structured as follows:
+
+    ```json
+    {
+      "fields": {
+        "project": {
+          "key": "PROJ"
+        },
+        "summary": "Flaky Test Detected",
+        "description": "Test Name: ExampleTest\nSuite: ExampleSuite\nFailure Rate: 75%\nOwner: @dev\nLinks: [CI Link](https://ci.example.com)",
+        "issuetype": {
+          "name": "Bug"
+        }
+      }
+    }
+    ```
+
+    After creating the issue, use the Trunk API to link it back to the test case.
+  </Tab>
+</Tabs>
+
+## Operational tips and failure modes
+
+<Info title="Operational Tips">
+When integrating flaky test signals into your ticketing systems, consider the following practical concerns:
+
+- **Deduplication**: Ensure that only one ticket is created per flaky test to avoid clutter.
+- **Rate Limiting**: Be aware of the rate limits imposed by your ticketing systems and implement retries as necessary.
+- **External IDs**: Store external ticket IDs for easy reference and tracking.
+- **Permissions**: Ensure that the integration has the necessary permissions to create issues in your ticketing system.
+
+### Checklist for Validating Integration
+- Test the integration in a staging repository before deploying to production.
+- Verify that tickets are created with the correct details.
+- Check that links between test cases and tickets function as expected.
+- Monitor for any errors or rate limit issues during initial usage.
+</Info>

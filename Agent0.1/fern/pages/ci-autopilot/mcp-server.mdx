@@ -1,0 +1,45 @@
+---
+title: MCP Server (AI assistants)
+subtitle: Enable IDE/CLI assistants to query analyses and automate setup via MCP tools.
+slug: ci-autopilot/mcp-server
+---
+
+## MCP Server overview
+
+Trunk’s MCP server empowers AI assistants, such as IDE and CLI agents, to interact with approved tools for retrieving CI Autopilot analyses and generating setup plans without the need to scrape the UI. This functionality is particularly beneficial for tool builders looking to enhance their integrations with CI processes. For human workflows supported by these tools, please refer to the [Setup CI Autopilot](/ci-autopilot/setup) and [Investigate failures & request fixes](/ci-autopilot/investigate-and-fix) guides.
+
+## Available MCP tools and when to use them
+
+| Tool Name (Endpoint)                     | Purpose                                                  | Typical Inputs                       | Output Summary                                      | Common Usage Scenario                                      |
+|------------------------------------------|----------------------------------------------------------|-------------------------------------|-----------------------------------------------------|-----------------------------------------------------------|
+| GET /mcp/get-root-cause-analysis         | Retrieve root cause analysis and fix suggestions        | `{"jobId": "12345"}`               | JSON object containing the top suspected cause and recommended fix | Use when needing to diagnose a specific CI failure.       |
+| POST /mcp/setup-trunk-uploads            | Create a setup plan to upload test results              | `{"testResults": [...]}`           | Confirmation of setup plan creation                  | Use when preparing to upload test results for analysis.   |
+
+For the underlying REST alternative, see [GET /api/v1/root-cause-analysis](/api-reference/endpoints).
+
+## Example: assistant fetches an analysis
+
+Here is an example interaction where an agent calls the `GET /mcp/get-root-cause-analysis` endpoint to retrieve the root cause analysis for a specific job:
+
+```bash
+curl -X GET "https://api.trunk.io/mcp/get-root-cause-analysis" \
+-H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+-H "Content-Type: application/json" \
+-d '{"jobId": "12345"}'
+```
+
+### Sample Response
+```json
+{
+  "suspectedCause": "Timeout during test execution",
+  "fixRecommendation": "Increase the timeout limit in the test configuration."
+}
+```
+
+For guidance on interpreting the results, refer to the [Investigate failures & request fixes](/ci-autopilot/investigate-and-fix) documentation.
+
+## Notes on authentication and access control
+
+<Info title="Important Authentication Notes">
+MCP access should be treated similarly to API access. Ensure you scope tokens and permissions appropriately, avoid sharing credentials with untrusted agents, and log tool usage for security purposes. For centralized endpoint details and authentication notes, visit the [API Reference](/api-reference/endpoints).
+</Info>

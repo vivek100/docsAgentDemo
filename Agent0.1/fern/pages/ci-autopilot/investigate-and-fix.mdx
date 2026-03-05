@@ -1,0 +1,66 @@
+---
+title: Investigate failures & request fixes
+subtitle: Learn to read root cause analyses and apply fixes safely
+slug: ci-autopilot/investigate-and-fix
+---
+
+## Reading a root-cause analysis
+
+A CI Autopilot analysis typically contains several key components that help developers understand the nature of a failure. These include:
+
+- **Failure Signature**: A unique identifier for the failure type.
+- **Suspected Cause**: Insights into what might have led to the failure.
+- **Evidence/Log Excerpts**: Relevant snippets from logs that support the analysis.
+- **Confidence Level**: An indication of how certain the analysis is about the suspected cause.
+- **Proposed Fix**: Recommendations on how to resolve the issue.
+
+It's crucial to approach these analyses with caution. Do not blindly apply the suggested fixes without reviewing them first. For a broader understanding of CI Autopilot and its capabilities, refer to the [CI Autopilot Overview](/ci-autopilot/overview).
+
+## Workflow: investigate a failing CI run
+
+Here’s a practical workflow for developers to follow when investigating a failing CI run:
+
+1. **Find the Failing PR/Check Run**: Identify the pull request or check run that has failed.
+2. **Open the Trunk Analysis**: Access the analysis either through the UI or by checking the PR comment.
+3. **Validate Hypothesis**: Review the logs and any recent changes to confirm the suspected cause.
+4. **Decide on Action**: Determine whether to apply the suggested fix or escalate the issue if you're uncertain.
+5. **Re-run CI**: After applying the fix, re-run the CI process to confirm that the issue has been resolved.
+
+At each step, consider whether you need to stop and ask for help, especially if the analysis is unclear or if the proposed fix seems risky.
+
+## Fetch analyses programmatically
+
+You can fetch root cause analyses programmatically using the following API call:
+
+### cURL Example
+```bash
+curl -X GET "https://api.example.com/api/v1/root-cause-analysis?repo=your-repo&branch=main&time_range=last_24_hours"
+```
+
+### Python Example
+```python
+import requests
+
+url = "https://api.example.com/api/v1/root-cause-analysis"
+params = {
+    "repo": "your-repo",
+    "branch": "main",
+    "time_range": "last_24_hours"
+}
+response = requests.get(url, params=params)
+
+if response.status_code == 200:
+    analysis = response.json()
+    latest_fix = analysis['fixes'][0]  # Assuming the first fix is the top recommendation
+    print(f"Top Fix Recommendation: {latest_fix['description']}")
+else:
+    print("Failed to fetch analyses.")
+```
+
+In this example, you can filter for the latest analysis by specifying parameters such as the repository, branch, and time range. The response will include the top fix recommendation, which you can then review and apply as needed.
+
+## Safety & rollout tips
+
+<Warning>
+When automating the application of fixes, it's essential to prioritize safety. Always review fixes before applying them, limit write access to critical repositories, and start with a single repository to monitor outcomes. If you're using AI assistants for this process, consider using the [MCP Server](/ci-autopilot/mcp-server) for controlled access instead of relying on ad-hoc scripts.
+</Warning>

@@ -1,0 +1,77 @@
+---
+title: Setup CI Autopilot
+subtitle: Get CI Autopilot connected to a repo and producing useful analyses
+slug: ci-autopilot/setup
+---
+
+## Before you begin
+
+To enable CI Autopilot, ensure you have the following prerequisites in place:
+
+- A **Trunk organization** and the **GitHub App** installed. For detailed instructions, refer to the [Account Setup and GitHub App](overview/account-setup-and-github-app).
+- A GitHub repository with active CI runs and accessible logs.
+- Clarity on whether you will upload structured test results for enhanced analysis.
+
+Remember, the setup process is additive; you can start with basic analyses and later improve fidelity by uploading test results.
+
+## Enable CI Autopilot for a repository
+
+<Steps>
+  <Step title="Turn on CI Autopilot for the repo in Trunk">
+    Navigate to your Trunk organization settings and enable CI Autopilot for the desired repository. You should see a confirmation message indicating that CI Autopilot is now active for your repo.
+  </Step>
+  <Step title="Confirm Trunk can see recent CI runs">
+    Check the CI Autopilot dashboard to ensure that recent CI runs are visible. You should see a list of the latest CI runs along with their statuses.
+  </Step>
+  <Step title="Trigger a failing run">
+    Either trigger a new CI run that is expected to fail or use an existing failing run. After the run completes, verify that an analysis is generated in the CI Autopilot dashboard.
+  </Step>
+  <Step title="Optional: Enable test result/log uploads">
+    If you want richer signals, enable the upload of test results and logs. You should see a prompt confirming that uploads are set up successfully.
+  </Step>
+</Steps>
+
+## Optional: generate a setup plan for test result uploads (MCP tool)
+
+To generate a setup plan for uploading test results, you can use the following `curl` command to make a POST request to the `/mcp/setup-trunk-uploads` endpoint:
+
+```bash
+curl -X POST https://api.trunk.io/mcp/setup-trunk-uploads \
+-H "Authorization: Bearer YOUR_API_TOKEN" \
+-H "Content-Type: application/json" \
+-d '{
+  "repo": "your-repo-name",
+  "testFramework": "jest",
+  "uploadType": "structured"
+}'
+```
+
+### Sample Response
+```json
+{
+  "steps": [
+    "Update your CI configuration to include the test result upload step.",
+    "Ensure your test framework is configured to output results in the required format.",
+    "Commit and push the changes to your repository."
+  ],
+  "filesToChange": [
+    ".github/workflows/ci.yml",
+    "jest.config.js"
+  ]
+}
+```
+
+This setup plan is particularly useful for teams that want test-level failure context. For more information on using the MCP tool, visit the [MCP Server](ci-autopilot/mcp-server) documentation.
+
+## Common setup pitfalls
+
+<Info title="Common setup pitfalls">
+Here are some common issues you might encounter during setup, along with checks to resolve them:
+
+- **Missing GitHub App permissions**: Confirm that the GitHub App is installed on your repository with the necessary permissions.
+- **CI logs not accessible**: Ensure that your CI system is configured to produce accessible logs.
+- **Uploads not arriving**: Check your CI configuration to verify that the upload steps are correctly implemented.
+- **Analyses not generated due to no failures**: Make sure that there are actual failures in your CI runs to trigger analyses.
+  
+For verification steps, refer to the [Account Setup and GitHub App](overview/account-setup-and-github-app) and [Investigate and Fix](ci-autopilot/investigate-and-fix) documentation.
+</Info>

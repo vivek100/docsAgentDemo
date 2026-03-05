@@ -1,0 +1,90 @@
+---
+title: API endpoints
+subtitle: Central, searchable reference for Trunk endpoints used by products and integrations.
+slug: api-reference/endpoints
+---
+
+## API reference overview
+
+The Trunk API reference consolidates endpoints used across CI Autopilot, Merge Queue, and Flaky Tests integrations. This reference is essential for automating workflows, creating dashboards, and managing ticketing systems. For assistant-based (MCP) access, visit the [MCP server documentation](/ci-autopilot/mcp-server). For practical ticket workflows, refer to the [Flaky Tests integrations guide](/flaky-tests/integrations-webhooks-and-ticketing).
+
+## Endpoints catalog
+
+| Product Area        | Method + Path                               | Summary                                                              | Start Here Link                                          |
+|---------------------|---------------------------------------------|----------------------------------------------------------------------|---------------------------------------------------------|
+| CI Autopilot        | GET /api/v1/root-cause-analysis             | Retrieve root cause analyses and fix recommendations for CI failures | [Investigate and Fix](/ci-autopilot/investigate-and-fix) |
+| Merge Queue         | GET /api/v1/merge-queue                     | Access queue operations via REST API                                 | [Using the Queue](/merge-queue/using-the-queue)        |
+| Merge Queue         | POST /api/v1/impacted-targets                | Post the list of impacted targets from pull requests                 | [Optimizations and Administration](/merge-queue/optimizations-and-administration) |
+| Merge Queue         | POST /api/v1/merge-queue                    | Post impacted targets to the Trunk Merge Queue service              | [Optimizations and Administration](/merge-queue/optimizations-and-administration) |
+| Flaky Tests         | POST /flaky-tests/list-failing-tests        | Get a list of distinct tests that failed in the given time range    | [Manage and Quarantine](/flaky-tests/manage-and-quarantine) |
+| Flaky Tests         | POST /flaky-tests/get-test-details          | Get the details of a test case                                      | [Manage and Quarantine](/flaky-tests/manage-and-quarantine) |
+| Flaky Tests         | POST /flaky-tests/link-ticket-to-test-case  | Link an existing Jira ticket to a test case                         | [Integrations and Webhooks](/flaky-tests/integrations-webhooks-and-ticketing) |
+| MCP                 | GET /mcp/get-root-cause-analysis            | Retrieve root cause analysis and fix suggestions                    | [MCP Server](/ci-autopilot/mcp-server)                  |
+| MCP                 | POST /mcp/setup-trunk-uploads               | Create a setup plan to upload test results                          | [MCP Server](/ci-autopilot/mcp-server)                  |
+| GitHub Issues       | POST /repos/{OWNER}/{REPO}/issues           | Create an issue in a GitHub repository                               | [Integrations and Webhooks](/flaky-tests/integrations-webhooks-and-ticketing) |
+| Linear              | POST https://api.linear.app/graphql         | GraphQL API endpoint for creating Linear issues                     | [Integrations and Webhooks](/flaky-tests/integrations-webhooks-and-ticketing) |
+
+## Common request pattern (auth + curl template)
+
+Here’s a reusable curl template for making requests to the Trunk API. Ensure you include the necessary headers, including your API token:
+
+```bash
+curl -X GET "https://api.trunk.io/api/v1/merge-queue" \
+-H "Authorization: Bearer $TRUNK_API_TOKEN" \
+-H "Content-Type: application/json"
+```
+
+### Example Calls
+
+**GET /api/v1/merge-queue**
+
+```bash
+curl -X GET "https://api.trunk.io/api/v1/merge-queue" \
+-H "Authorization: Bearer $TRUNK_API_TOKEN" \
+-H "Content-Type: application/json"
+```
+
+**Sample Response:**
+```json
+{
+  "queue": [
+    {
+      "id": "1",
+      "status": "pending",
+      "target": "feature-branch"
+    }
+  ]
+}
+```
+
+**POST /flaky-tests/list-failing-tests**
+
+```bash
+curl -X POST "https://api.trunk.io/flaky-tests/list-failing-tests" \
+-H "Authorization: Bearer $TRUNK_API_TOKEN" \
+-H "Content-Type: application/json" \
+-d '{
+  "startTime": "2023-01-01T00:00:00Z",
+  "endTime": "2023-01-31T23:59:59Z"
+}'
+```
+
+**Sample Response:**
+```json
+{
+  "failingTests": [
+    {
+      "testName": "test_example",
+      "failureCount": 5
+    }
+  ]
+}
+```
+
+## Notes: rate limits, retries, and external APIs
+
+<Info title="Important Notes">
+When using the Trunk API, be mindful of pagination and time ranges in your requests. Implement retries with exponential backoff to handle transient errors, especially when calling external APIs like GitHub Issues (POST /repos/{OWNER}/{REPO}/issues) and Linear (POST https://api.linear.app/graphql). 
+
+For practical patterns, see the [Integrations and Webhooks guide](/flaky-tests/integrations-webhooks-and-ticketing) and the [Optimizations and Administration guide](/merge-queue/optimizations-and-administration).
+</Info>

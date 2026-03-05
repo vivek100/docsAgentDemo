@@ -1,0 +1,56 @@
+---
+title: CI Autopilot Overview
+subtitle: Introduce CI Autopilot concepts and guide readers to setup and day-to-day usage.
+slug: ci-autopilot/overview
+---
+
+## CI Autopilot
+
+CI Autopilot is Trunk’s innovative system designed to automatically analyze CI failures, surfacing likely root causes and proposing safe fixes. This tool integrates seamlessly with GitHub Actions and various test execution frameworks, significantly reducing debugging time and enhancing code quality. 
+
+To get started, check out our [Setup guide](/ci-autopilot/setup) for a quick integration, or dive into [Investigate & Fix](/ci-autopilot/investigate-and-fix) to learn how to leverage the full capabilities of CI Autopilot. Additionally, you can enhance your experience with optional integration into MCP-enabled assistants.
+
+## How it works (high level)
+
+The workflow of CI Autopilot is straightforward yet powerful. Trunk observes CI runs and ingests logs and test results, which can optionally be uploaded. It then generates root-cause analyses that developers can review and apply fixes to. This streamlined process allows teams to quickly diagnose CI failures in pull requests. For a deeper understanding of how to investigate and fix issues, visit our [Investigate & Fix guide](/ci-autopilot/investigate-and-fix).
+
+## Explore CI Autopilot docs
+
+<CardGroup cols={3}>
+  <Card title="Setup CI Autopilot" icon="fa-solid fa-book" href="/ci-autopilot/setup">
+    Ideal for teams looking to integrate CI Autopilot into their workflows, this guide provides step-by-step setup instructions.
+  </Card>
+  <Card title="Investigate & Fix" icon="fa-solid fa-code" href="/ci-autopilot/investigate-and-fix">
+    Designed for developers needing to diagnose CI failures quickly, this guide covers root cause analysis and suggested fixes.
+  </Card>
+  <Card title="MCP Server" icon="fa-solid fa-bolt" href="/ci-autopilot/mcp-server">
+    For teams utilizing AI assistants, this page explains how to connect to data sources and workflows for enhanced automation.
+  </Card>
+</CardGroup>
+
+## Quick taste: retrieve an analysis via API
+
+Here's a quick example of how to retrieve a root cause analysis using the CI Autopilot API. The following cURL command demonstrates how to call the endpoint:
+
+```bash
+curl -X GET "https://api.trunk.io/api/v1/root-cause-analysis" \
+     -H "Authorization: Bearer YOUR_API_TOKEN"
+```
+
+### Sample Response
+
+A successful response will return a payload similar to the following:
+
+```json
+{
+  "failingJob": "build-and-test",
+  "suspectedCause": "Dependency version mismatch",
+  "confidence": 0.85,
+  "suggestedFixSteps": [
+    "Update package.json to use the latest version of the dependency.",
+    "Re-run the CI pipeline to verify the fix."
+  ]
+}
+```
+
+For full endpoint details, refer to our [API Reference](/api-reference/endpoints) and for assistant-based retrieval, check out the [MCP Server documentation](/ci-autopilot/mcp-server).
